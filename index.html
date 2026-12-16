@@ -264,17 +264,191 @@
       {
         badge: "Lukko 1 / 10 • Lämmittely",
         title: "Joulukalenterin suklaavarkaus",
-        body: `<p>Tonttu Jalmari avaa joulukalenterin luukut 1–24. Jokaisen luukun takana on yksi suklaakonvehti.</p>
-               <p>Ensin hän syö kaikista konvehdeista <strong>kolmasosan</strong>. Sen jälkeen hän antaa ystävälleen <strong>puolet</strong> jäljelle jääneistä konvehdeista, ja lopuksi hän syö itse vielä <strong>2 konvehtia</strong>.</p>
-               <p>Kuinka monta konvehtia Jalmarilla on nyt jäljellä? (Kirjoita vain luku.)</p>`,
+        body: "<p>Tonttu Jalmari avaa joulukalenterin luukut 1–24. Jokaisen luukun takana on yksi suklaakonvehti.</p><p>Ensin hän syö kaikista konvehdeista <strong>kolmasosan</strong>. Sen jälkeen hän antaa ystävälleen <strong>puolet</strong> jäljelle jääneistä konvehdeista, ja lopuksi hän syö itse vielä <strong>2 konvehtia</strong>.</p><p>Kuinka monta konvehtia Jalmarilla on nyt jäljellä? (Kirjoita vain luku.)</p>",
         answer: ["6"],
-        hint: "Laske vaiheittain: 24 konvehdista kolmasosa pois → jäljelle jää 16. Ota siitä puolet ja vähennä lopuksi 2."
+        hint: "Laske vaiheittain: 24 konvehdista kolmasosa pois -> jäljelle jää 16. Ota siitä puolet ja vähennä lopuksi 2."
       },
       {
         badge: "Lukko 2 / 10 • Looginen päättely",
         title: "Porotarhan lähtöjärjestys",
-        body: `<p>Viisi poroa – <strong>Petteri, Tähti, Ruska, Valko ja Lumikki</strong> – seisovat jonossa reen edessä (1. on etummaisena, 5. takimmaisena).</p>
-               <ul class="clues">
-                 <li>Lumikki on jonon viimeisenä (5.).</li>
-                 <li>Tähti on jonon ensimmäisenä (1.).</li>
-                 <li>Ruska
+        body: "<p>Viisi poroa – <strong>Petteri, Tähti, Ruska, Valko ja Lumikki</strong> – seisovat jonossa reen edessä (1. on etummaisena, 5. takimmaisena).</p><ul class='clues'><li>Lumikki on jonon viimeisenä (5.).</li><li>Tähti on jonon ensimmäisenä (1.).</li><li>Ruska on heti Tähden takana.</li><li>Petteri on Ruskan ja Valkon välissä.</li></ul><p>Mikä on porojen järjestys <strong>ensimmäisestä viimeiseen</strong>? Kirjoita nimet pienillä kirjaimilla ja pilkulla erotettuna ilman välilyöntejä (esim. <code>nimi1,nimi2,nimi3,nimi4,nimi5</code>).</p>",
+        answer: ["tähti,ruska,petteri,valko,lumikki"],
+        hint: "1. = Tähti, 2. = Ruska ja 5. = Lumikki. Jäljelle jäävät paikat 3 ja 4 Petterille ja Valkolle."
+      },
+      {
+        badge: "Lukko 3 / 10 • Verranto",
+        title: "Glögikattilan mitoitus",
+        body: "<p>Tonttujen perusreseptissä <strong>8 tontulle</strong> tarvitaan <strong>6 dl</strong> glögiä ja <strong>10 kpl</strong> manteleita.</p><p>Joulujuhlaan saapuu yhteensä <strong>14 tonttua</strong>. Kuinka monta <strong>desilitraa</strong> glögiä tarvitaan, jotta seoksen vahvuus pysyy täsmälleen samana?</p><p>(Kirjoita pelkkä luku, voit käyttää pilkkua tai pistettä.)</p>",
+        answer: ["10,5", "10.5"],
+        hint: "Laske ensin, paljonko glögiä menee yhdelle tontulle (6 dl / 8), ja kerro tulos 14:llä."
+      },
+      {
+        badge: "Lukko 4 / 10 • Sanapeli",
+        title: "Piilotettu joulusana",
+        body: "<p>Tutki alla olevaa yhtenäistä kirjainjonoa:</p><div class='code-box'>P I P A R I K U U S I T O N T T U L U M I</div><p>Etsi jonosta jouluun liittyvä <strong>kuusikirjaiminen</strong> sana, joka alkaa kirjaimella <strong>T</strong> (kirjaimet ovat peräkkäin). Kirjoita sana pienillä kirjaimilla.</p>",
+        answer: ["tonttu"],
+        hint: "Katso kirjainjonon keskivaiheille sanan KUUSI jälkeen."
+      },
+      {
+        badge: "Lukko 5 / 10 • Suhde ja verranto",
+        title: "Kuusenkoristeiden suhde",
+        body: "<p>Joulukuusessa on punaisia, kultaisia ja hopeisia palloja suhteessa <strong>2 : 5 : 3</strong>.</p><p>Tonttu laskee, että kuusessa on täsmälleen <strong>25 kultaista palloa</strong>.</p><p>Kuinka monta palloa kuusessa on <strong>yhteensä</strong> (kaikki värit mukaan lukien)? (Kirjoita vain luku.)</p>",
+        answer: ["50"],
+        hint: "5 suhdeosaa vastaa 25 palloa, joten 1 suhdeosa on 5 palloa. Osuuksia on yhteensä 2 + 5 + 3 = 10."
+      },
+      {
+        badge: "Lukko 6 / 10 • Päättely",
+        title: "Pimeä sukkalaatikko",
+        body: "<p>Tonttulan pimeässä kaapissa on laatikossa sekaisin <strong>6 paria punaisia</strong> villasukkia (12 sukkaa) ja <strong>5 paria vihreitä</strong> villasukkia (10 sukkaa).</p><p>Et näe laatikkoon, mutta haluat olla <strong>100 % varma</strong>, että kädessäsi on vähintään <strong>yksi punainen ja yksi vihreä sukka</strong>.</p><p>Kuinka monta sukkaa sinun on otettava laatikosta vähintään? (Kirjoita vain luku.)</p>",
+        answer: ["13"],
+        hint: "Mieti pahin mahdollinen tuuri: nostat ensin kaikki punaiset sukat pois laatikosta. Montako sukkaa nostat silloin, ja mikä on seuraava sukka?"
+      },
+      {
+        badge: "Lukko 7 / 10 • Verranto",
+        title: "Piparitaikinan skaalaus",
+        body: "<p>Yhdestä taikina-annoksesta leivotaan <strong>45 piparia</strong>, ja siihen kuluu <strong>180 g</strong> siirappia.</p><p>Tontut tarvitsevat juhlapöytään <strong>75 piparia</strong>.</p><p>Kuinka monta <strong>grammaa</strong> siirappia taikinaan tarvitaan? (Kirjoita vain luku.)</p>",
+        answer: ["300"],
+        hint: "Laske paljonko siirappia kuluu yhteen pipariin (180 g / 45) ja kerro luku 75:llä."
+      },
+      {
+        badge: "Lukko 8 / 10 • Aikapäättely",
+        title: "Tontun viikonpäiväsolmu",
+        body: "<p>Tonttu Rymy katsoo kalenteria ja toteaa:</p><p><em>\"Jos eilinen olisi ollut huominen, tänään olisi maanantai.\"</em></p><p>Minä viikonpäivänä Rymy sanoi tämän lauseen? (Kirjoita viikonpäivä perusmuodossa pienillä kirjaimilla.)</p>",
+        answer: ["keskiviikko"],
+        hint: "Jos kuvitteellinen 'tänään' olisi maanantai, kuvitteellinen 'huominen' olisi tiistai. Oikea eilinen on siis tiistai."
+      },
+      {
+        badge: "Lukko 9 / 10 • Verranto",
+        title: "Porojen vetokuorma",
+        body: "<p><strong>4 samanlaista poroa</strong> jaksaa vetää kuorman, jonka paino on enintään <strong>660 kg</strong>.</p><p>Joulupukin rekeen lastataan <strong>1485 kg</strong> lahjoja. Kuinka monta poroa tarvitaan vähintään vetämään tämä kuorma? (Kirjoita vain luku.)</p>",
+        answer: ["9"],
+        hint: "Selvitä yhden poron vetokyky (660 kg / 4) ja jaa kokonaispaino 1485 kg yhden poron vetokyvyllä."
+      },
+      {
+        badge: "Lukko 10 / 10 • Viimeinen kassakaappi",
+        title: "Jouluaaton aikataulukoodi",
+        body: "<p>Kassakaappi aukeaa yhdistämällä kolme aiempaa ratkaisua kaavalla:</p><div class='code-box'>[Lukon 1 luku]-[Lukon 4 sana]-[Lukon 5 luku]</div><p>Esimerkiksi jos luvut olisivat <code>2</code> ja <code>10</code> ja sana <code>tähti</code>, koodi olisi <code>2-tähti-10</code>.</p><p>Mikä on oikea loppusalasana?</p>",
+        answer: ["6-tonttu-50"],
+        hint: "Katso muistiinpanoistasi tai opettajalta lukkojen 1, 4 ja 5 oikeat vastaukset ja yhdistä ne väliviivoilla."
+      }
+    ];
+
+    let currentStep = -1;
+    let secondsLeft = 90 * 60;
+    let timerInterval = null;
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft--;
+          const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+          const s = String(secondsLeft % 60).padStart(2, "0");
+          document.getElementById("timer").textContent = `${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    function render() {
+      const card = document.getElementById("game-card");
+      const progress = document.getElementById("progress-fill");
+      const stepLabel = document.getElementById("step-label");
+
+      if (currentStep === -1) {
+        stepLabel.textContent = "Johdanto";
+        progress.style.width = "0%";
+        card.innerHTML = `
+          <span class="badge">90 min pakopeli • 9. luokka</span>
+          <h2>Tervetuloa Korvatunturin pelastusoperaatioon!</h2>
+          <p>Joulupukin aikataulukone on lukittunut juuri ennen aaton lähtöä. Saatte koneen jälleen käyntiin avaamalla <strong>10 digitaalista lukkoa</strong> järjestyksessä.</p>
+          <p>Mukana on matemaattisia pulmia, verrantoja sekä loogista päättelyä. Tarvitsette paperia, kynää ja laskimen.</p>
+          <div class="input-row">
+            <button class="btn-primary" onclick="goToStep(0)">Käynnistä peli ja 90 min ajastin</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentStep >= levels.length) {
+        stepLabel.textContent = "Valmis!";
+        progress.style.width = "100%";
+        card.innerHTML = `
+          <span class="badge" style="color: var(--success); border-color: var(--success);">Kaikki 10 lukkoa avattu!</span>
+          <h2>🎉 Mahtavaa työtä – joulu on pelastettu!</h2>
+          <p>Saitte jouluaaton aikataulukoneen käyntiin ja porot matkaan ajoissa.</p>
+          <p>Näyttäkää tämä ruutu opettajalle ja siirtykää lopputehtävien pariin. Oikein hyvää joululomaa!</p>
+        `;
+        return;
+      }
+
+      const lvl = levels[currentStep];
+      stepLabel.textContent = `Tehtävä ${currentStep + 1} / ${levels.length}`;
+      progress.style.width = `${(currentStep / levels.length) * 100}%`;
+
+      card.innerHTML = `
+        <span class="badge">${lvl.badge}</span>
+        <h2>${lvl.title}</h2>
+        ${lvl.body}
+        <div class="input-row">
+          <input type="text" id="code-input" placeholder="Kirjoita vastaus / koodi..." onkeydown="if(event.key==='Enter') checkAnswer()" autocomplete="off" />
+          <button class="btn-primary" onclick="checkAnswer()">Avaa lukko</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <button class="btn-hint" onclick="showHint()">Tarvitsetko vihjeen?</button>
+        <div class="hint-text" id="hint-text">${lvl.hint}</div>
+      `;
+      setTimeout(() => document.getElementById("code-input")?.focus(), 50);
+    }
+
+    function goToStep(step) {
+      startTimer();
+      currentStep = step;
+      render();
+    }
+
+    function checkAnswer() {
+      const inputEl = document.getElementById("code-input");
+      const feedbackEl = document.getElementById("feedback");
+      const userVal = inputEl.value.trim().toLowerCase();
+      const validAnswers = levels[currentStep].answer.map(a => a.toLowerCase());
+
+      if (validAnswers.includes(userVal)) {
+        feedbackEl.className = "feedback success";
+        feedbackEl.textContent = "Oikein! Lukko aukesi...";
+        setTimeout(() => {
+          currentStep++;
+          render();
+        }, 650);
+      } else {
+        feedbackEl.className = "feedback error";
+        feedbackEl.textContent = "Lukko ei auennut – tarkista lasku tai kirjoitusasu ja yritä uudelleen!";
+      }
+    }
+
+    function showHint() {
+      const el = document.getElementById("hint-text");
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleTeacherPanel() {
+      const panel = document.getElementById("teacher-panel");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function buildTeacherTable() {
+      const tbody = document.getElementById("teacher-table");
+      tbody.innerHTML = levels.map((l, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${l.title}</td>
+          <td><code>${l.answer[0]}</code></td>
+          <td><button class="jump-btn" onclick="goToStep(${idx})">Avaa</button></td>
+        </tr>
+      `).join("");
+    }
+
+    buildTeacherTable();
+    render();
+  </script>
+</body>
+</html>
