@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadonnut jouluaaton aikataulu – Jouluinen pakohuonepeli</title>
+    <!-- Ladataan Tailwind CSS tyylittelyä varten -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ladataan Google Fonts: Inter ja Jouluinen otsikkofontti Cinzel / Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Perusfontit ja tumma jouluinen värimaailma */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0f2e24 0%, #07171d 55%, #040b10 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-christmas {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Kevyt lumisade-animaatio taustalla */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Korttimainen lasimainen pelialue */
+        .glass-card {
+            background: rgba(15, 35, 32, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(251, 191, 36, 0.05);
+        }
+
+        /* Tärinä-animaatio väärälle vastaukselle */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Pehmeä sisääntulo animaatio */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInScale 0.45s ease-out forwards;
+        }
+
+        /* Kultainen hehku painikkeille */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+        }
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Taustan lumisade-canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Yläpalkki (näkyy pelin aikana) -->
+    <header id="game-header" class="hidden relative z-10 w-full bg-slate-950/75 border-b border-amber-500/20 backdrop-blur-md sticky top-0">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Vaihe ja edistymispalkki -->
+            <div class="flex-1 min-w-[180px]">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-amber-300 mb-1.5">
+                    <span id="stage-indicator" class="font-bold tracking-wide">Lukko 1 / 10</span>
+                    <span id="team-display" class="text-slate-300 truncate max-w-[140px]">Tiimi Tontut</span>
+                </div>
+                <div class="w-full bg-slate-800/90 rounded-full h-2.5 overflow-hidden border border-slate-700/60">
+                    <div id="progress-bar" class="bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Ajastin ja Vihjenappi -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/30 px-3 py-1.5 rounded-xl text-amber-200 font-mono text-sm sm:text-base shadow-inner" title="Aikaa jäljellä (90 min)">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display">90:00</span>
+                </div>
+
+                <button id="hint-btn" onclick="toggleHint()" class="flex items-center gap-1.5 bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 border border-emerald-500/40 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shadow">
+                    <span>💡</span>
+                    <span>Pyydä vihje</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pääsisältöalue -->
+    <main class="relative z-10 flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-2xl">
+
+            <!-- 1. ALOITUSNÄKYMÄ -->
+            <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-fade-in">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-900/60 border border-amber-400/40 text-3xl mb-4 shadow-lg">
+                    🎄
+                </div>
+                <h1 class="font-christmas text-2xl sm:text-4xl font-bold text-amber-300 tracking-wide mb-3">
+                    Kadonnut jouluaaton aikataulu
+                </h1>
+                <p class="text-emerald-200/90 text-sm sm:text-base font-medium mb-6">
+                    9. luokan jouluinen pakohuonepeli • Aikaa 90 minuuttia
+                </p>
+
+                <div class="bg-slate-950/50 border border-slate-700/60 rounded-2xl p-5 text-left text-slate-200 text-sm sm:text-base leading-relaxed space-y-3 mb-7">
+                    <p>
+                        <strong class="text-amber-300">Hälytys Korvatunturilla!</strong> Joulupukin aikataulukone on mennyt sekaisin juuri ennen h-hetkeä. Porot ovat karanneet kuusikkoon, glögikattila kiehuu yli ja lahjasäkin koodilukko on jumissa.
+                    </p>
+                    <p>
+                        Tehtävänänne on purkaa <strong>10 lukkoa</strong> yhteistyöllä, päättelyllä ja ripauksella kevään matematiikkaa. Eteenpäin ei pääse ennen kuin edellisen lukon koodi on oikein!
+                    </p>
+                </div>
+
+                <div class="max-w-sm mx-auto mb-6 text-left">
+                    <label for="team-name-input" class="block text-xs font-semibold uppercase tracking-wider text-amber-300/90 mb-2">
+                        Tiimin nimi (valinnainen)
+                    </label>
+                    <input type="text" id="team-name-input" placeholder="Esim. Tonttupaja 9B" maxlength="30"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition">
+                </div>
+
+                <button onclick="startGame()" class="btn-gold text-slate-950 font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl w-full sm:w-auto cursor-pointer">
+                    Aloita pakopeli ✨
+                </button>
+            </section>
+
+            <!-- 2. PELINÄKYMÄ (LUKOT 1–10) -->
+            <section id="puzzle-screen" class="hidden glass-card rounded-3xl p-6 sm:p-9 animate-fade-in">
+                <!-- Tehtävän ylätunniste -->
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span id="puzzle-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/30">
+                        🔒 Lukko 1 / 10
+                    </span>
+                    <span id="puzzle-category" class="text-xs font-medium text-amber-300/80 uppercase tracking-wider">
+                        Helppo lämmittely
+                    </span>
+                </div>
+
+                <!-- Tehtävän otsikko -->
+                <h2 id="puzzle-title" class="font-christmas text-xl sm:text-2xl font-bold text-amber-300 mb-4">
+                    Tehtävän otsikko
+                </h2>
+
+                <!-- Tehtävän tarina ja kysymys -->
+                <div id="puzzle-description" class="text-slate-100 text-base sm:text-lg leading-relaxed space-y-3 mb-6 bg-slate-950/45 p-5 rounded-2xl border border-slate-700/50">
+                    <!-- Täytetään dynaamisesti JS:llä -->
+                </div>
+
+                <!-- Vihjelaatikko (piilossa oletuksena) -->
+                <div id="hint-box" class="hidden mb-6 p-4 rounded-2xl bg-emerald-950/85 border border-emerald-500/40 text-emerald-100 text-sm sm:text-base flex items-start gap-3">
+                    <span class="text-xl leading-none">🎅</span>
+                    <div>
+                        <p class="font-semibold text-emerald-300 text-xs uppercase tracking-wider mb-1">Tontun vinkki:</p>
+                        <p id="hint-text"></p>
+                    </div>
+                </div>
+
+                <!-- Vastauslomake (näkyy ennen oikeaa vastausta) -->
+                <form id="answer-form" onsubmit="checkAnswer(event)" class="space-y-4">
+                    <div>
+                        <label for="code-input" id="input-label" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-2">
+                            Syötä lukon koodi:
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="code-input" autocomplete="off" placeholder="Kirjoita vastaus tähän..."
+                                class="flex-1 px-4 py-3.5 rounded-xl bg-slate-900/95 border border-amber-500/40 text-white text-base sm:text-lg font-medium placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 transition">
+                            <button type="submit" class="btn-gold text-slate-950 font-bold px-6 py-3.5 rounded-xl whitespace-nowrap cursor-pointer">
+                                Avaa lukko 🔓
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Virheilmoitus väärästä vastauksesta -->
+                    <div id="error-message" class="hidden p-3.5 rounded-xl bg-red-950/85 border border-red-500/50 text-red-200 text-sm font-medium flex items-center gap-2.5">
+                        <span class="text-lg">🦌</span>
+                        <span id="error-text">Tonttu pudisti päätään – koodi ei auennut!</span>
+                    </div>
+                </form>
+
+                <!-- Onnistumislaatikko (näkyy kun vastaus on oikein) -->
+                <div id="success-box" class="hidden mt-4 p-5 rounded-2xl bg-emerald-900/50 border border-emerald-400/50 animate-fade-in">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="text-2xl">✨</span>
+                        <div>
+                            <h3 class="font-bold text-emerald-300 text-base sm:text-lg">Lukko aukesi!</h3>
+                            <p id="success-explanation" class="text-emerald-100 text-sm sm:text-base mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn" onclick="nextPuzzle()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition shadow-lg cursor-pointer">
+                        Siirry seuraavaan lukkoon ➡️
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. LOPETUSNÄKYMÄ -->
+            <section id="victory-screen" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center animate-fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-400 text-4xl mb-4 shadow-lg">
+                    🏆
+                </div>
+                <h1 class="font-christmas text-2xl sm:text-4xl font-bold text-amber-300 mb-2">
+                    Joulu on pelastettu!
+                </h1>
+                <p id="victory-team" class="text-emerald-300 font-semibold text-lg mb-6">
+                    Loistavaa työtä, Tiimi!
+                </p>
+
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-7">
+                    Onneksi olkoon! Puritte kaikki 10 lukkoa, palautitte jouluaaton aikataulun ja johdatitte porot takaisin rekiin. Hyvää ja rentouttavaa joululomaa – keväällä jatketaan suhteiden ja verrantojen parissa!
+                </p>
+
+                <!-- Tilastokortit -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto mb-8">
+                    <div class="bg-slate-950/60 border border-slate-700/70 rounded-2xl p-3.5">
+                        <div class="text-xs text-slate-400 uppercase font-semibold mb-1">Käytetty aika</div>
+                        <div id="stat-time" class="text-lg sm:text-xl font-bold text-amber-300 font-mono">00:00</div>
+                    </div>
+                    <div class="bg-slate-950/60 border border-slate-700/70 rounded-2xl p-3.5">
+                        <div class="text-xs text-slate-400 uppercase font-semibold mb-1">Vihjeitä käytetty</div>
+                        <div id="stat-hints" class="text-lg sm:text-xl font-bold text-emerald-300">0 / 10</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-slate-950/60 border border-slate-700/70 rounded-2xl p-3.5">
+                        <div class="text-xs text-slate-400 uppercase font-semibold mb-1">Arvosana</div>
+                        <div class="text-lg sm:text-xl font-bold text-red-300">Tonttumestari 🎅</div>
+                    </div>
+                </div>
+
+                <button onclick="resetGame()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-600 transition cursor-pointer">
+                    Pelaa uudelleen alusta
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Alatunniste & Opettajan huomaamaton pikalukko -->
+    <footer class="relative z-10 w-full py-3 px-4 flex items-center justify-between text-xs text-slate-500">
+        <span>9. lk Matematiikka • Joulun erikoistunti</span>
+        <button onclick="openTeacherModal()" class="hover:text-amber-300/80 transition underline decoration-dotted cursor-pointer">
+            Opettajan pikalukko / Ratkaisut
+        </button>
+    </footer>
+
+    <!-- OPETTAJAN PIKALUKKO -MODAALI -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-amber-300 text-lg flex items-center gap-2">
+                    <span>🔑</span> Opettajan pikalukko & Ratkaisut
+                </h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3 text-sm" id="teacher-solutions-list">
+                <!-- Täytetään dynaamisesti JS:llä -->
+            </div>
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex justify-end">
+                <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer">
+                    Sulje ikkuna
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * PELIN DATA: Kaikki 10 lukkoa, niiden tarinat, vihjeet, vastaukset ja selitykset.
+         */
+        const PUZZLES = [
+            {
+                id: 1,
+                category: "Lämmittely",
+                title: "Tontun aamukahvi",
+                description: `
+                    <p>Tonttu Jalmari avaa joulukalenterin luukkuja järjestyksessä: <strong>1, 2, 3...</strong></p>
+                    <p>Hän huomaa, että jokaisen luukun takana on suklaakonvehti. Kun hän on avannut <strong>luukut 1–12</strong>, hän syö niistä <strong>puolet</strong> ja antaa kaverilleen <strong>2</strong>.</p>
+                    <p class="font-semibold text-amber-200 pt-1">Kuinka monta konvehtia Jalmarilla on nyt?</p>
+                `,
+                placeholder: "Syötä luku...",
+                answers: ["4", "neljä"],
+                hint: "Laske ensin montako suklaakonvehtia luukuista 1–12 yhteensä tuli, ota siitä puolet ja vähennä sitten 2.",
+                explanation: "Luukuista 1–12 tuli yhteensä 12 konvehtia. Puolet niistä on 6, ja kun hän antoi 2 pois, jäljelle jäi 4 konvehtia!"
+            },
+            {
+                id: 2,
+                category: "Looginen päättely",
+                title: "Porotarhan portti",
+                description: `
+                    <p>Neljä poroa – <strong>Petteri, Tähti, Ruska ja Lumikki</strong> – seisoivat jonossa aamulla:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-200 pl-1">
+                        <li>Petteri ei ollut ensimmäinen eikä viimeinen.</li>
+                        <li>Tähti oli heti Ruskan takana.</li>
+                        <li>Lumikki oli jonon hännillä.</li>
+                    </ul>
+                    <p class="font-semibold text-amber-200 pt-1">Mikä on porojen järjestys ensimmäisestä viimeiseen?</p>
+                    <p class="text-xs text-slate-400">Kirjoita nimet pilkulla erotettuna (esim. <code>nimi1, nimi2, nimi3, nimi4</code>).</p>
+                `,
+                placeholder: "nimi1, nimi2, nimi3, nimi4",
+                answers: ["ruska,tähti,petteri,lumikki"],
+                normalizeCommaList: true,
+                hint: "Sijoita ensin Lumikki paikalle 4. Mihin kaksi peräkkäistä paikkaa jää Ruskan ja Tähden parille?",
+                explanation: "Lumikki on viimeinen (4.). Koska Tähti on heti Ruskan takana, he vievät paikat 1. ja 2., jolloin Petteri jää paikalle 3."
+            },
+            {
+                id: 3,
+                category: "Silta verrantoon",
+                title: "Glögikattilan verranto",
+                description: `
+                    <p>Perusreseptissä <strong>6 tontulle</strong> tarvitaan <strong>9 dl</strong> glögiä ja <strong>12 kpl</strong> manteleita.</p>
+                    <p>Tonttujen suureen joulujuhlaan on tulossa <strong>18 tonttua</strong>.</p>
+                    <p class="font-semibold text-amber-200 pt-1">Kuinka monta desilitraa glögiä tarvitaan, jotta suhde pysyy samana? (Syötä vain luku.)</p>
+                `,
+                placeholder: "Syötä desilitrat lukuna...",
+                answers: ["27", "27dl", "27 dl"],
+                hint: "Kuinka monta kertaa enemmän tonttuja on tulossa verrattuna perusreseptin 6 tonttuun? Kerro glögin määrä samalla luvulla.",
+                explanation: "18 tonttua on kolminkertainen määrä 6 tonttuun verrattuna (18 / 6 = 3). Niinpä glögiä tarvitaan 3 × 9 dl = 27 dl."
+            },
+            {
+                id: 4,
+                category: "Jouluinen sanapeli",
+                title: "Piilotettu talvisana",
+                description: `
+                    <p>Katso tarkasti alla olevaa kirjainjonoa:</p>
+                    <div class="my-3 p-3.5 bg-slate-900 rounded-xl border border-amber-500/30 text-center font-mono text-base sm:text-xl tracking-widest text-amber-300 font-bold select-all">
+                        K U U S I L U M I T Ä H T I P I P A R I
+                    </div>
+                    <p class="font-semibold text-amber-200">Poimi joukosta toinen talveen tai jouluun liittyvä nelikirjaiminen sana, joka alkaa kirjaimella L (kirjaimet ovat peräkkäin).</p>
+                `,
+                placeholder: "Kirjoita nelikirjaiminen sana...",
+                answers: ["lumi"],
+                hint: "Etsi kirjainjonosta kirjain L ja lue siitä eteenpäin neljä kirjainta.",
+                explanation: "Kirjainjonosta KUUSI-LUMI-TÄHTI-PIPARI löytyi peräkkäin sana LUMI!"
+            },
+            {
+                id: 5,
+                category: "Suhde & Verranto",
+                title: "Kuusenkoristeiden suhde",
+                description: `
+                    <p>Joulukuusessa on punaisia ja kultaisia palloja suhteessa <strong>2 : 5</strong>.</p>
+                    <p>Kuusessa on yhteensä <strong>14 punaista palloa</strong>.</p>
+                    <p class="font-semibold text-amber-200 pt-1">Kuinka monta kultaista palloa kuusessa on? (Syötä vain luku.)</p>
+                `,
+                placeholder: "Syötä kultaisten pallojen määrä...",
+                answers: ["35", "35kpl", "35 kpl"],
+                hint: "Jos 2 osaa vastaa 14 palloa, kuinka monta palloa on 1 osa? Kultaisia palloja on 5 osaa.",
+                explanation: "2 osaa = 14 punaista palloa, joten 1 osa on 7 palloa. Kultaisia palloja on 5 osaa eli 5 × 7 = 35 kpl."
+            },
+            {
+                id: 6,
+                category: "Hauska päättely",
+                title: "Tonttujen kenkäkaappi",
+                description: `
+                    <p>Pimeässä tonttulassa on laatikossa sekaisin <strong>8 vasenta</strong> ja <strong>8 oikeaa</strong> villasukkaa (kaikki ovat samanvärisiä ja -kokoisia).</p>
+                    <p>Et näe pimeässä mitään, mutta haluat olla <strong>100 % varma</strong>, että saat käteesi yhden sopivan parin (yksi vasen + yksi oikea).</p>
+                    <p class="font-semibold text-amber-200 pt-1">Kuinka monta sukkaa sinun on otettava laatikosta vähintään? (Syötä vain luku.)</p>
+                `,
+                placeholder: "Syötä sukkien määrä...",
+                answers: ["9", "yhdeksän"],
+                hint: "Mieti pahinta mahdollista tuuria: mitä jos ensimmäiset 8 sukkaa ovat kaikki saman jalan sukkia?",
+                explanation: "Pahimmassa tapauksessa nostat ensin kaikki 8 saman jalan sukkaa. Yhdeksäs sukka on silloin varmasti toisen jalan sukka!"
+            },
+            {
+                id: 7,
+                category: "Suhde & Verranto",
+                title: "Piparitaikinan skaalaus",
+                description: `
+                    <p>Yhdestä perustaikinasta tulee <strong>40 piparia</strong>, ja siihen kuluu <strong>150 g</strong> siirappia.</p>
+                    <p>Tontut haluavat leipoa yhteensä <strong>100 piparia</strong>.</p>
+                    <p class="font-semibold text-amber-200 pt-1">Kuinka monta grammaa siirappia tarvitset? (Syötä vain luku.)</p>
+                `,
+                placeholder: "Syötä siirapin määrä grammoina...",
+                answers: ["375", "375g", "375 g"],
+                hint: "Laske ensin paljonko siirappia kuluu 20 pipariin (puolet 40:stä), ja kerro tulos viidellä.",
+                explanation: "100 piparia on 2,5-kertainen määrä 40 pipariin verrattuna (100 / 40 = 2,5). Siirappia tarvitaan 2,5 × 150 g = 375 g."
+            },
+            {
+                id: 8,
+                category: "Aivopähkinä",
+                title: "Tontun viikonpäiväpulma",
+                description: `
+                    <p>Tonttu Rymy raapii tonttulakkiaan ja sanoo arvoituksellisesti:</p>
+                    <blockquote class="my-2 pl-4 border-l-4 border-amber-400 italic text-amber-200">
+                        "Jos eilinen olisi ollut huominen, tänään olisi perjantai."
+                    </blockquote>
+                    <p class="font-semibold text-amber-200 pt-1">Minä viikonpäivänä Rymy sanoi tämän lauseen? (Kirjoita viikonpäivä perusmuodossa.)</p>
+                `,
+                placeholder: "Esim. maanantai",
+                answers: ["sunnuntai", "sunnuntaina"],
+                hint: "Jos 'tänään' olisi perjantai, mikä päivä olisi 'huominen' (lauantai)? Tuo päivä on oikeasti 'eilinen'.",
+                explanation: "Jos 'tänään' olisi perjantai, 'huominen' olisi lauantai. Koska lauantai on oikeasti 'eilinen', tänään on sunnuntai!"
+            },
+            {
+                id: 9,
+                category: "Suoraan verrannollisuus",
+                title: "Joulupukin reki ja matka",
+                description: `
+                    <p><strong>3 poroa</strong> jaksaa vetää kuorman, jonka paino on <strong>450 kg</strong>.</p>
+                    <p>Kuinka suuren kuorman (kilogrammoina) <strong>5 samanlaista poroa</strong> jaksaa vetää?</p>
+                    <p class="font-semibold text-amber-200 pt-1">Syötä kuorman paino kilogrammoina (vain luku).</p>
+                `,
+                placeholder: "Syötä paino kilogrammoina...",
+                answers: ["750", "750kg", "750 kg"],
+                hint: "Laske ensin kuinka monta kiloa yksi poro jaksaa vetää jakamalla 450 kolmella.",
+                explanation: "Yksi poro vetää 450 kg / 3 = 150 kg. Viisi poroa jaksaa vetää 5 × 150 kg = 750 kg."
+            },
+            {
+                id: 10,
+                category: "Loppukoodi",
+                title: "Viimeinen kassakaappi",
+                description: `
+                    <p>Olet viimeisellä lukolla! Yhdistä aiempien tehtävien koodeista kolme lukua ja yksi sana seuraavalla kaavalla:</p>
+                    <div class="my-3 p-3.5 bg-slate-900 rounded-xl border border-amber-500/30 text-center font-mono text-sm sm:text-base text-amber-300 font-bold">
+                        [Tehtävän 1 luku]-[Tehtävän 4 sana]-[Tehtävän 5 luku]
+                    </div>
+                    <p class="text-xs text-slate-300">Esimerkiksi jos luvut olisivat <code>2</code> ja <code>10</code> ja sana <code>tähti</code>, koodi olisi <code>2-tähti-10</code>.</p>
+                    <p class="font-semibold text-amber-200 pt-1">Mikä on lopullinen koodi, jolla jouluaaton aikataulu käynnistyy?</p>
+                `,
+                placeholder: "luku-sana-luku",
+                answers: ["4-lumi-35"],
+                hint: "Tehtävän 1 vastaus oli 4, tehtävän 4 sana oli lumi ja tehtävän 5 luku oli 35. Yhdistä ne väliviivoilla.",
+                explanation: "4-lumi-35! Kassakaappi napsahtaa auki ja jouluaaton aikataulukone käynnistyy jälleen!"
+            }
+        ];
+
+        // Leikkisät tontun virheviestit
+        const ELF_ERROR_MESSAGES = [
+            "Tonttu pudisti päätään – koodi ei auennut! Kokeile uudelleen.",
+            "Petteri Punakuono tuhisee: tuo ei vielä avaa lukkoa!",
+            "Glögikattila porisee, mutta lukko pysyy kiinni. Tarkista laskusi!",
+            "Väärä koodi! Tonttu vinkkaa: lue tehtävä vielä kerran tarkasti.",
+            "Melkein, mutta ei aivan! Kokeile toista lukua tai sanaa."
+        ];
+
+        // Pelin tilamuuttujat
+        let currentPuzzleIndex = 0;
+        let teamName = "Tiimi Tontut";
+        let totalSeconds = 90 * 60; // 90 minuuttia sekunteina
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let hintsUsedSet = new Set();
+
+        /**
+         * Käynnistää pelin aloitusnäkymästä
+         */
+        function startGame() {
+            const inputName = document.getElementById("team-name-input").value.trim();
+            if (inputName) {
+                teamName = inputName;
+            }
+            document.getElementById("team-display").textContent = teamName;
+
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("game-header").classList.remove("hidden");
+            document.getElementById("puzzle-screen").classList.remove("hidden");
+
+            currentPuzzleIndex = 0;
+            elapsedSeconds = 0;
+            hintsUsedSet.clear();
+
+            startTimer();
+            renderPuzzle(currentPuzzleIndex);
+        }
+
+        /**
+         * Käynnistää 90 minuutin alaspäin laskevan ajastimen
+         */
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const remaining = Math.max(0, totalSeconds - elapsedSeconds);
+            const mins = Math.floor(remaining / 60);
+            const secs = remaining % 60;
+            document.getElementById("timer-display").textContent = 
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        /**
+         * Piirtää nykyisen tehtävän ruudulle
+         */
+        function renderPuzzle(index) {
+            const puzzle = PUZZLES[index];
+            const total = PUZZLES.length;
+
+            // Päivitä yläpalkki
+            document.getElementById("stage-indicator").textContent = `Lukko ${puzzle.id} / ${total}`;
+            document.getElementById("progress-bar").style.width = `${(puzzle.id / total) * 100}%`;
+
+            // Päivitä kortin tiedot
+            document.getElementById("puzzle-badge").textContent = `🔒 Lukko ${puzzle.id} / ${total}`;
+            document.getElementById("puzzle-category").textContent = puzzle.category;
+            document.getElementById("puzzle-title").textContent = puzzle.title;
+            document.getElementById("puzzle-description").innerHTML = puzzle.description;
+
+            // Vihje
+            document.getElementById("hint-text").textContent = puzzle.hint;
+            document.getElementById("hint-box").classList.add("hidden");
+
+            // Syöttökenttä & tilat
+            const input = document.getElementById("code-input");
+            input.value = "";
+            input.placeholder = puzzle.placeholder;
+            document.getElementById("answer-form").classList.remove("hidden");
+            document.getElementById("error-message").classList.add("hidden");
+            document.getElementById("success-box").classList.add("hidden");
+
+            // Päivitä seuraava-napin teksti viimeisessä tehtävässä
+            const nextBtn = document.getElementById("next-btn");
+            if (index === total - 1) {
+                nextBtn.textContent = "Avaa jouluaaton aikataulu! 🎉";
+            } else {
+                nextBtn.textContent = "Siirry seuraavaan lukkoon ➡️";
+            }
+
+            // Fokusoi syöttökenttään
+            setTimeout(() => input.focus(), 100);
+        }
+
+        /**
+         * Näyttää/piilottaa nykyisen tehtävän vihjeen
+         */
+        function toggleHint() {
+            const hintBox = document.getElementById("hint-box");
+            if (hintBox.classList.contains("hidden")) {
+                hintBox.classList.remove("hidden");
+                hintsUsedSet.add(currentPuzzleIndex);
+            } else {
+                hintBox.classList.add("hidden");
+            }
+        }
+
+        /**
+         * Tarkistaa oppilaan syöttämän vastauksen
+         */
+        function checkAnswer(event) {
+            event.preventDefault();
+            const puzzle = PUZZLES[currentPuzzleIndex];
+            const inputEl = document.getElementById("code-input");
+            let userVal = inputEl.value.trim().toLowerCase();
+
+            // Jos kyseessä on pilkulla erotettu lista (Lukko 2), poistetaan turhat välilyönnit pilkkujen ympäriltä
+            if (puzzle.normalizeCommaList) {
+                userVal = userVal
+                    .split(",")
+                    .map(part => part.trim())
+                    .filter(part => part.length > 0)
+                    .join(",");
+            }
+
+            // Poistetaan myös mahdolliset ylimääräiset välilyönnit väliviivojen ympäriltä (Lukko 10)
+            if (puzzle.id === 10) {
+                userVal = userVal.replace(/\s*-\s*/g, "-");
+            }
+
+            if (puzzle.answers.includes(userVal)) {
+                // OIKEA VASTAUS
+                document.getElementById("error-message").classList.add("hidden");
+                document.getElementById("answer-form").classList.add("hidden");
+                document.getElementById("success-explanation").textContent = puzzle.explanation;
+                document.getElementById("success-box").classList.remove("hidden");
+                document.getElementById("puzzle-badge").textContent = `🔓 Lukko ${puzzle.id} / ${PUZZLES.length} avattu!`;
+                
+                // Fokusoi seuraava-painikkeeseen, jotta Enterillä pääsee suoraan eteenpäin
+                setTimeout(() => document.getElementById("next-btn").focus(), 50);
+            } else {
+                // VÄÄRÄ VASTAUS: tärinä ja tontun palaute
+                const errorBox = document.getElementById("error-message");
+                const errorText = document.getElementById("error-text");
+                const randomMsg = ELF_ERROR_MESSAGES[Math.floor(Math.random() * ELF_ERROR_MESSAGES.length)];
+                
+                errorText.textContent = randomMsg;
+                errorBox.classList.remove("hidden");
+
+                // Käynnistä tärinäanimaatio uudelleen
+                inputEl.classList.remove("animate-shake");
+                void inputEl.offsetWidth; // trigger reflow
+                inputEl.classList.add("animate-shake");
+                inputEl.focus();
+            }
+        }
+
+        /**
+         * Siirtyy seuraavaan lukkoon tai lopetusnäkymään
+         */
+        function nextPuzzle() {
+            if (currentPuzzleIndex < PUZZLES.length - 1) {
+                currentPuzzleIndex++;
+                renderPuzzle(currentPuzzleIndex);
+            } else {
+                showVictoryScreen();
+            }
+        }
+
+        /**
+         * Näyttää pelin lopetusnäkymän ja yhteenvedon
+         */
+        function showVictoryScreen() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            document.getElementById("puzzle-screen").classList.add("hidden");
+            document.getElementById("game-header").classList.add("hidden");
+            document.getElementById("victory-screen").classList.remove("hidden");
+
+            document.getElementById("victory-team").textContent = `Mahtavaa työtä, ${teamName}!`;
+
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+            document.getElementById("stat-time").textContent = 
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById("stat-hints").textContent = `${hintsUsedSet.size} / ${PUZZLES.length}`;
+
+            // Tehostetaan lumisadetta juhlan kunniaksi
+            snowBoost = true;
+        }
+
+        /**
+         * Nollaa pelin alkuun
+         */
+        function resetGame() {
+            snowBoost = false;
+            document.getElementById("victory-screen").classList.add("hidden");
+            document.getElementById("start-screen").classList.remove("hidden");
+        }
+
+        /**
+         * Opettajan pikalukko / Ratkaisut -ikkuna
+         */
+        function openTeacherModal() {
+            const listEl = document.getElementById("teacher-solutions-list");
+            listEl.innerHTML = PUZZLES.map((p, idx) => `
+                <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-amber-300">Lukko ${p.id}: ${p.title}</span>
+                        <div class="text-slate-300 mt-0.5">Oikea koodi: <code class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold border border-emerald-700/50">${p.answers[0]}</code></div>
+                    </div>
+                    <button onclick="jumpToPuzzle(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 text-xs font-semibold transition self-start sm:self-center cursor-pointer">
+                        Hyppää lukkoon ${p.id}
+                    </button>
+                </div>
+            `).join("");
+
+            document.getElementById("teacher-modal").classList.remove("hidden");
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("teacher-modal").classList.add("hidden");
+        }
+
+        function jumpToPuzzle(index) {
+            closeTeacherModal();
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("victory-screen").classList.add("hidden");
+            document.getElementById("game-header").classList.remove("hidden");
+            document.getElementById("puzzle-screen").classList.remove("hidden");
+
+            if (!timerInterval) startTimer();
+            currentPuzzleIndex = index;
+            renderPuzzle(index);
+        }
+
+        /**
+         * TAUSTAN KEVYT LUMISADE-ANIMAATIO (Canvas)
+         */
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        let snowflakes = [];
+        let snowBoost = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            resizeCanvas();
+            snowflakes = [];
+            const count = Math.min(90, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.5 + 1,
+                    speedY: Math.random() * 0.8 + 0.3,
+                    speedX: Math.random() * 0.4 - 0.2,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const speedMultiplier = snowBoost ? 2.5 : 1;
+
+            for (let flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = snowBoost && Math.random() > 0.7 
+                    ? `rgba(251, 191, 36, ${flake.opacity + 0.2})` // Kultaisia hiutaleita lopussa
+                    : `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                flake.y += flake.speedY * speedMultiplier;
+                flake.x += flake.speedX;
+
+                if (flake.y > canvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * canvas.width;
+                }
+                if (flake.x > canvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = canvas.width;
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        window.onload = function () {
+            initSnow();
+            animateSnow();
+        };
+    </script>
+</body>
+</html>
